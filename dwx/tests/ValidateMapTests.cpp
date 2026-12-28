@@ -197,6 +197,8 @@ layer: mods
 api: "1.x"
 name: Art
 style: map_art
+schemas:
+  sign_overlay: ["signs/*"]
 dependencies:
   - id: base
     min_version: 1.0.0
@@ -206,6 +208,10 @@ dependencies:
   CHECK(problems().contains("map town has no renewed map/town/background_night"));
   addTownPng(files, "packs/art/map/town/background_night.png", 2);
   addTownPng(files, "packs/art/style/map_art/retail.png", 1);
+  files.addFile("content/schemas/sign_overlay.schema.json", R"({"required": ["signs"]})");
+  files.addFile("packs/art/signs/town.yaml", "remove: []\n");
+  CHECK_MESSAGE(problems().contains("packs/art/signs/town.yaml:1:"), problems());
+  files.addFile("packs/art/signs/town.yaml", "signs: []\n");
   CHECK_MESSAGE(problems().empty(), problems());
   addTownPng(files, "packs/art/map/town/background_night.png", 4);
   CHECK(problems().contains("map town: its backgrounds have different scales"));

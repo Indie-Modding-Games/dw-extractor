@@ -38,6 +38,8 @@ private:
   // The packs read from disk and their assets; the species pack is made from them.
   void countInventory(std::span<const assets::AssetId> ids);
   void checkAsset(DocumentChecker& documents, const assets::AssetId& id);
+  // The signs of the map art packs, which the stack never gives as assets of their own.
+  void checkStyledSigns(DocumentChecker& documents);
   // What the engine's own readers refuse.
   void checkLoading();
   void checkReach();

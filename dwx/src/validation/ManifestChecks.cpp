@@ -286,11 +286,13 @@ void checkStylePack(const assets::VirtualFileSystem& stack, const assets::Mounte
       checkRenewedLayers(stack, *layered, assets::pathText(pack.root / file), log);
     } else if (file.ends_with(ModelFile)) {
       checkRenewedModel(stack, pack, file, log);
-    } else if (!isLayerPicture(file) && !file.starts_with(assets::StylePreviewPrefix) &&
+    } else if (!isLayerPicture(file) && !isSignText(file) &&
+               !file.starts_with(assets::StylePreviewPrefix) &&
                !std::ranges::contains(StyleTexts, std::string_view{file})) {
       log.add(
           assets::pathText(pack.root / file), 0, 0,
-          "a map art pack holds only the maps' backgrounds, their layers, models and its previews");
+          "a map art pack holds only the maps' backgrounds, their layers and signs, models and its "
+          "previews");
     }
   }
   for (const std::string& map : maps) {
@@ -299,6 +301,10 @@ void checkStylePack(const assets::VirtualFileSystem& stack, const assets::Mounte
 }
 
 } // namespace
+
+bool isSignText(std::string_view file) {
+  return file.starts_with("signs/") && file.ends_with(".yaml");
+}
 
 std::vector<PackSchemaRule> checkManifests(const assets::VirtualFileSystem& stack,
                                            SchemaCatalog& schemas, ValidationLog& log) {
