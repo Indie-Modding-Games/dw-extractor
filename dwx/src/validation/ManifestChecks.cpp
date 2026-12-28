@@ -162,11 +162,6 @@ bool isLayerPicture(std::string_view file) {
          (file.ends_with(".webp") || file.ends_with(".png"));
 }
 
-// The words the game writes over the signs of a renewed map.
-bool isSignText(std::string_view file) {
-  return file.starts_with("signs/") && file.ends_with(".yaml");
-}
-
 // What a sprite of the map does that a still picture cannot, or nothing.
 std::string lifeOf(const assets::MapObjectInstance& object) {
   std::string life;
@@ -306,6 +301,10 @@ void checkStylePack(const assets::VirtualFileSystem& stack, const assets::Mounte
 }
 
 } // namespace
+
+bool isSignText(std::string_view file) {
+  return file.starts_with("signs/") && file.ends_with(".yaml");
+}
 
 std::vector<PackSchemaRule> checkManifests(const assets::VirtualFileSystem& stack,
                                            SchemaCatalog& schemas, ValidationLog& log) {

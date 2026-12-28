@@ -17,6 +17,9 @@ struct PackSchemaRule {
   std::string manifest; // the pack.yaml that has the rule
 };
 
+// The words the game writes over the signs of a renewed map, in a map art pack.
+bool isSignText(std::string_view file);
+
 // Each pack.yaml against pack.schema.json and the engine's Lua API. Returns the schema rules of
 // every pack, which apply to the whole stack. The grammar of api is the manifest reader's, so a
 // pack with a malformed one does not even mount.

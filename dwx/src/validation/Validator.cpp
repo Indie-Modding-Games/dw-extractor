@@ -33,6 +33,7 @@ ValidationReport Validator::run() {
   for (const assets::AssetId& id : ids) {
     checkAsset(documents, id);
   }
+  checkStyledSigns(documents);
   checkLoading();
   checkReach();
   return log_.finish();
@@ -71,6 +72,24 @@ void Validator::checkAsset(DocumentChecker& documents, const assets::AssetId& id
   }
   references_.checkMetadata(id, source);
   contracts_.checkExists(id, source);
+}
+
+void Validator::checkStyledSigns(DocumentChecker& documents) {
+  for (const assets::MountedPack& pack : stack_->packs()) {
+    const auto files = pack.fileSystem->listFiles(pack.root);
+    if (pack.manifest.style != assets::MapArtStyle || !files ||
+        referenceOnly_.contains(pack.manifest.id)) {
+      continue;
+    }
+    for (const std::string& file : *files) {
+      if (!isSignText(file)) {
+        continue;
+      }
+      if (const auto id = assets::AssetId::parse(file.substr(0, file.rfind('.')))) {
+        documents.check(*id, {.packId = pack.manifest.id, .file = pack.root / file});
+      }
+    }
+  }
 }
 
 void Validator::checkLoading() {
