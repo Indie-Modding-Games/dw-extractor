@@ -206,6 +206,7 @@ dependencies:
   CHECK(problems().contains("map town has no renewed map/town/background_night"));
   addTownPng(files, "packs/art/map/town/background_night.png", 2);
   addTownPng(files, "packs/art/style/map_art/retail.png", 1);
+  files.addFile("packs/art/signs/town.yaml", "signs: []\n");
   CHECK_MESSAGE(problems().empty(), problems());
   addTownPng(files, "packs/art/map/town/background_night.png", 4);
   CHECK(problems().contains("map town: its backgrounds have different scales"));
