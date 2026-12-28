@@ -16,7 +16,7 @@
 namespace dwe::formats::test {
 
 // The annotation keywords packages/content/schemas use; dwx validate reads them
-// (apps/dwx/src/validate.cpp).
+// (dwx/src/validate.cpp).
 inline constexpr std::array<std::string_view, 2> AnnotationKeywords = {"assetReference",
                                                                        "entryReference"};
 

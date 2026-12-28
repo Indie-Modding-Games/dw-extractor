@@ -1,3 +1,7 @@
+if(NOT DWE_EXTRACTOR_TESTS)
+    set(BUILD_TESTING OFF)
+endif()
+
 find_package(lodepng CONFIG REQUIRED)
 # The Lua emitter's tests run the modules it writes.
 find_package(Lua REQUIRED)

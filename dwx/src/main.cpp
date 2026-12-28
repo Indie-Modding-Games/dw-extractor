@@ -84,7 +84,7 @@ constexpr std::string_view UsageText = R"(Usage:
       Grows the indexed images a recipe selects with the built-in index_scale step (pixel-art
       neighbour rules on palette indices, no network, the same bytes on every machine) and
       writes them, with their metadata, as a remaster pack named after the recipe, such as
-      dwx upscale packages/content/enhance/ui_original.recipe.yaml <content> -o <content>/ui_original
+      dwx upscale dwx/enhance/ui_original.recipe.yaml <content> -o <content>/ui_original
   dwx validate [--schemas <folder>] [--with <folder>]... [--engine] <pack folder|content folder>
       Checks a pack, or every pack of a folder, before the engine loads them: each YAML
       document against its JSON Schema (default: the schemas folder next to the packs, or a

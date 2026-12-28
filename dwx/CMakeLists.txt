@@ -1,3 +1,8 @@
+# The tests run in this repository's CI, not in every build of the engine.
+if(NOT DWE_EXTRACTOR_TESTS)
+    set(BUILD_TESTING OFF)
+endif()
+
 find_package(Opus CONFIG REQUIRED)
 find_package(Ktx CONFIG REQUIRED)
 # The AV1 encoder of the movie cooker. Debug builds link its release build, as packages/engine/video does (the debug
@@ -87,9 +92,9 @@ dwe_add_module(dwx
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
     TEST_LIBS dwe_cgltf)
 
-# The recipes dwx extract runs after the base pack (packages/content/enhance), built into the tool so it needs no files beside
-# it. Editing a recipe reconfigures.
-set(DWE_UI_ORIGINAL_RECIPE_FILE ${PROJECT_SOURCE_DIR}/packages/content/enhance/ui_original.recipe.yaml)
+# The recipes dwx extract runs after the base pack (enhance/), built into the tool so it needs no files beside it.
+# Editing a recipe reconfigures.
+set(DWE_UI_ORIGINAL_RECIPE_FILE ${CMAKE_CURRENT_SOURCE_DIR}/enhance/ui_original.recipe.yaml)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${DWE_UI_ORIGINAL_RECIPE_FILE})
 file(READ ${DWE_UI_ORIGINAL_RECIPE_FILE} DWE_UI_ORIGINAL_RECIPE)
 configure_file(src/bundled_recipes.hpp.in ${CMAKE_CURRENT_BINARY_DIR}/generated/bundled_recipes.hpp @ONLY)
@@ -98,10 +103,9 @@ target_include_directories(dwe_dwx SYSTEM PRIVATE ${LUA_INCLUDE_DIR})
 
 if(BUILD_TESTING)
     # The tests build synthetic discs and TIMs with the fixtures of the formats tests, use the media files of the
-    # assets tests and check the documents and the schemas of packages/content/schemas, and the game pack on the extracted base
-    # pack.
+    # assets tests and check the documents against packages/content/schemas.
     target_include_directories(dwe_dwx_tests PRIVATE
-        ${PROJECT_SOURCE_DIR}/packages/formats/tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/../formats/tests
         ${PROJECT_SOURCE_DIR}/packages/engine/assets/tests)
 endif()
 
@@ -118,7 +122,6 @@ if(BUILD_TESTING)
     target_compile_definitions(dwe_dwx_tests PRIVATE
         DWE_SCHEMA_DIR="${PROJECT_SOURCE_DIR}/packages/content/schemas"
         DWE_GAME_PACK="${PROJECT_SOURCE_DIR}/packages/content/packs/game"
-        DWE_EXAMPLE_MOD="${PROJECT_SOURCE_DIR}/packages/testing/mods/example_mod"
         DWE_DWX="$<TARGET_FILE:dwx_cli>")
     # The disc cache tests run the command line as the game does, through platform's process runner; the card disc
     # tests load the extracted pack with the card duel's loader.

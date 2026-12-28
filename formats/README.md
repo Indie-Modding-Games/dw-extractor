@@ -82,6 +82,7 @@ graph LR
 Build and test only this package:
 
 ```sh
+packages/tooling/dev.sh configure -DDWE_EXTRACTOR_TESTS=ON
 packages/tooling/dev.sh build --filter formats
 packages/tooling/dev.sh test --filter formats       # its tests (ctest label formats)
 packages/tooling/dev.sh test --filter ...formats    # and those of everything that depends on it
