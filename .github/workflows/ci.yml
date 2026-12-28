@@ -1,0 +1,74 @@
+# Style, build and tests of dwx and formats, inside the pinned engine (README.md, "Build and test").
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      PRESET: ci
+      GH_TOKEN: ${{ github.token }}
+      # The development image's name follows the engine's repository.
+      GITHUB_REPOSITORY: Indie-Modding-Games/dw-engine
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Place the extractor in the engine
+        run: |
+          git -C engine submodule update --init --depth 1 packages/ui_classic
+          checks/place_in_engine.sh
+
+      - name: Cache folders
+        run: |
+          echo "DWE_CACHE_DIR=$RUNNER_TEMP/vcpkg-cache" >> "$GITHUB_ENV"
+          echo "DWE_CCACHE_DIR=$RUNNER_TEMP/ccache" >> "$GITHUB_ENV"
+
+      - name: Development image
+        run: engine/packages/tooling/ci/image.sh dev
+
+      - name: Format
+        run: engine/packages/tooling/dev.sh format --check
+
+      - name: Lint
+        run: engine/packages/tooling/dev.sh lint
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-cache
+          key: vcpkg-${{ hashFiles('engine/vcpkg.json', 'engine/vendors/vcpkg-ports/**', 'engine/packages/tooling/triplets/**') }}
+          restore-keys: vcpkg-
+
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ccache
+          key: ccache-${{ github.sha }}
+          restore-keys: ccache-
+
+      - name: Configure
+        run: >-
+          engine/packages/tooling/dev.sh configure
+          -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
+          -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
+          -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON -DDWE_UNITY=ON -DDWE_EXTRACTOR_TESTS=ON
+
+      - name: Build
+        run: engine/packages/tooling/dev.sh build --filter dwx --filter formats
+
+      - name: Test
+        run: engine/packages/tooling/dev.sh test --filter dwx --filter formats --output-on-failure
