@@ -125,6 +125,13 @@ if(BUILD_TESTING)
         DWE_DWX="$<TARGET_FILE:dwx_cli>")
     # The disc cache tests run the command line as the game does, through platform's process runner; the card disc
     # tests load the extracted pack with the card duel's loader.
+    # DWE_DWX_ONLY leaves both out, since only the tests need them.
+    if(NOT TARGET dwe::platform)
+        add_subdirectory(${PROJECT_SOURCE_DIR}/packages/engine/platform ${PROJECT_BINARY_DIR}/packages/engine/platform)
+    endif()
+    if(NOT TARGET dwe::card_duel)
+        add_subdirectory(${PROJECT_SOURCE_DIR}/packages/game/card_duel ${PROJECT_BINARY_DIR}/packages/game/card_duel)
+    endif()
     target_link_libraries(dwe_dwx_tests PRIVATE dwe::platform dwe::card_duel)
     add_dependencies(dwe_dwx_tests dwx_cli)
 endif()

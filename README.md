@@ -21,14 +21,16 @@ git clone https://github.com/Indie-Modding-Games/dw-extractor.git
 cd dw-extractor
 git submodule update --init
 git -C engine submodule update --init packages/ui_classic
-checks/place_in_engine.sh     # copies dwx and formats into engine/packages/extractor
+checks/place_in_engine.sh     # copies the sources into engine/packages/extractor
 cd engine
-packages/tooling/dev.sh configure -DDWE_EXTRACTOR_TESTS=ON
+packages/tooling/dev.sh configure -DDWE_DWX_ONLY=ON -DDWE_EXTRACTOR_TESTS=ON \
+  -DVCPKG_MANIFEST_DIR="$PWD/packages/extractor"
 packages/tooling/dev.sh build --filter dwx --filter formats
 packages/tooling/dev.sh test --filter dwx --filter formats
 ```
 
-Run `place_in_engine.sh` again after each edit. To work on the engine and the extractor together, edit
+`DWE_DWX_ONLY` builds the extractor without the game, with the few libraries of `vcpkg.json`. Run
+`place_in_engine.sh` again after each edit. To work on the engine and the extractor together, edit
 `packages/extractor` inside a dw-engine checkout instead.
 
 A change that needs a new engine moves the `engine` submodule here first. A change the game needs is merged here, and

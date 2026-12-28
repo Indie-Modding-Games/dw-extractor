@@ -13,4 +13,4 @@ fi
 git -C "$root/engine" rm -rqf --cached --ignore-unmatch packages/extractor
 rm -rf "$place"
 mkdir -p "$place"
-cp -R "$root/dwx" "$root/formats" "$place/"
+cp -R "$root/dwx" "$root/formats" "$root/vcpkg.json" "$place/"

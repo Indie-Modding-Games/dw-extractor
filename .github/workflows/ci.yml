@@ -51,7 +51,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/vcpkg-cache
-          key: vcpkg-${{ hashFiles('engine/vcpkg.json', 'engine/vendors/vcpkg-ports/**', 'engine/packages/tooling/triplets/**') }}
+          key: vcpkg-${{ hashFiles('vcpkg.json', 'engine/vendors/vcpkg-ports/**', 'engine/packages/tooling/triplets/**') }}
           restore-keys: vcpkg-
 
       - uses: actions/cache@v4
@@ -65,7 +65,8 @@ jobs:
           engine/packages/tooling/dev.sh configure
           -DVCPKG_TARGET_TRIPLET=x64-linux-libcxx-release
           -DVCPKG_HOST_TRIPLET=x64-linux-libcxx-release
-          -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON -DDWE_UNITY=ON -DDWE_EXTRACTOR_TESTS=ON
+          -DVCPKG_MANIFEST_DIR="$PWD/engine/packages/extractor"
+          -DDWE_DWX_ONLY=ON -DDWE_UNITY=ON -DDWE_EXTRACTOR_TESTS=ON
 
       - name: Build
         run: engine/packages/tooling/dev.sh build --filter dwx --filter formats
