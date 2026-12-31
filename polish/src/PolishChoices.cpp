@@ -14,7 +14,7 @@ struct Choice {
   std::initializer_list<std::uint8_t> fine = {};
 };
 
-// Picked by watching every clip before and after, in order of species.
+// The clips the pass makes worse, by its own score and by eye, in order of species.
 constexpr Choice Choices[] = {
     {1, {37, 43, 44}},
     {2, {37}},
