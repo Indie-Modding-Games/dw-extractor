@@ -10,6 +10,7 @@ The asset tool: it reads the player's disc image, extracts the `base` package, c
 - `DuelYaml.hpp`: the duel_base pack's documents built from what formats reads of the card disc
 - `GlbCooker.hpp`: checks a binary glTF before it goes into a cooked pack
 - `PackStoryModules.hpp`: reads the story script modules out of the mounted packs
+- `PolishCommand.hpp`: `dwx polish`, the drawn animations of a base pack as an archive
 - `ReachWalk.hpp`: the walk through a map's collision that the reach audit runs
 - `ScriptWarpExtraction.hpp`: the warps a map's script holds, as the extractor writes them
 - `SoundBankPlace.hpp`: where a sound bank is in its file and the names of its outputs
@@ -28,13 +29,14 @@ graph LR
   BasePack -->|cook| Cook --> CookCache
   Cook --> GlbCooker
   Cook -->|pack| Pak[.pak]
+  BasePack -->|polish| PolishCommand --> Pak
   BasePack -->|reach audit| ReachWalk
 ```
 
 ## Package
 
 - Folder: `dwx`; CMake targets: `dwe::dwx`, the `dwx_cli` program (`apps` layer).
-- Depends on: `assets`, `core`, `formats`.
+- Depends on: `assets`, `core`, `formats`, `polish`.
 - Documentation: [modules/apps/dwx](https://docs.project-folder.com/modules/apps/dwx).
 
 Build and test only this package:

@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+#include "PolishCommand.hpp"
 #include "cook_pak.hpp"
 #include "disc_cache.hpp"
 #include "dwx.hpp"
@@ -80,6 +81,10 @@ constexpr std::string_view UsageText = R"(Usage:
       back and the engine opens every asset, and only then names it <file.pak> and removes the
       cooked folder. The pack itself is never changed. --progress prints "progress <percent>
       <step>" lines (cook, pack, check, done) for the whole job.
+  dwx polish <content folder> -o <file.pak> [--progress]
+      Smooths the animations of every species of the base pack and writes them as the pack the
+      game draws them from; the game makes the same one by itself when it first starts.
+      --progress prints "progress <percent> polish" lines.
   dwx upscale <recipe.yaml> <pack folder|content folder> -o <folder>
       Grows the indexed images a recipe selects with the built-in index_scale step (pixel-art
       neighbour rules on palette indices, no network, the same bytes on every machine) and
@@ -272,7 +277,7 @@ bool isOutOption(std::string_view option) {
   return option == "-o" || option == "--out";
 }
 
-// dwx cook|pack|cook-pak <folder> -o <out> [--progress].
+// dwx cook|pack|cook-pak|polish <folder> -o <out> [--progress].
 std::optional<int> runCook(std::string_view command, std::span<char*> arguments) {
   const bool progress = arguments.size() == 6 && std::string_view{arguments[5]} == "--progress";
   if ((arguments.size() != 5 && !progress) || !isOutOption(arguments[3])) {
@@ -282,6 +287,9 @@ std::optional<int> runCook(std::string_view command, std::span<char*> arguments)
   const std::filesystem::path out{arguments[4]};
   if (command == "cook-pak") {
     return cookPak(folder, out, progress);
+  }
+  if (command == "polish") {
+    return polishCommand(folder, out, progress);
   }
   return command == "cook" ? cook(folder, out, progress) : pack(folder, out, progress);
 }
@@ -354,7 +362,7 @@ std::optional<int> runCommand(std::span<char*> arguments) {
   if (command == "extract") {
     return runExtract(arguments.subspan(2));
   }
-  if (command == "cook" || command == "pack" || command == "cook-pak") {
+  if (command == "cook" || command == "pack" || command == "cook-pak" || command == "polish") {
     return runCook(command, arguments);
   }
   if (command == "validate") {

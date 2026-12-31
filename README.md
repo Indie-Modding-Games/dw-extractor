@@ -7,6 +7,7 @@ own and writes the content pack the engine plays; it also cooks, checks and pack
 |---|---|
 | [`dwx`](dwx/README.md) | The program: extracting, cooking and checking content |
 | [`formats`](formats/README.md) | The library that reads and writes the disc's formats |
+| [`polish`](polish/README.md) | The library that smooths the animations of the species, for drawing |
 | `engine` | dw-engine, pinned as a submodule: the libraries, the build and the data the tests use |
 
 No game data is in this repository: the tests make their own small discs.
@@ -25,8 +26,8 @@ checks/place_in_engine.sh     # copies the sources into engine/packages/extracto
 cd engine
 packages/tooling/dev.sh configure -DDWE_DWX_ONLY=ON -DDWE_EXTRACTOR_TESTS=ON \
   -DVCPKG_MANIFEST_DIR="$PWD/packages/extractor"
-packages/tooling/dev.sh build --filter dwx --filter formats
-packages/tooling/dev.sh test --filter dwx --filter formats
+packages/tooling/dev.sh build --filter dwx --filter formats --filter polish
+packages/tooling/dev.sh test --filter dwx --filter formats --filter polish
 ```
 
 `DWE_DWX_ONLY` builds the extractor without the game, with the few libraries of `vcpkg.json`. Run

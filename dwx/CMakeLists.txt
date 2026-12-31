@@ -66,6 +66,7 @@ dwe_add_module(dwx
         src/StaticModelScenes.cpp
         src/model_textures.cpp
         src/pack.cpp
+        src/PolishCommand.cpp
         src/text_extractors.cpp
         src/texture_cooker.cpp
         src/export_images.cpp
@@ -88,7 +89,7 @@ dwe_add_module(dwx
         src/verify.cpp
         src/video_cooker.cpp
         src/video_extractors.cpp
-    DEPS core formats assets field ruleset species video
+    DEPS core formats assets polish field ruleset species video
     PRIVATE_LIBS dwe_opusenc KTX::ktx AOM::aom ${LUA_LIBRARIES}
     TEST_LIBS dwe_cgltf)
 
@@ -130,6 +131,7 @@ if(BUILD_TESTING)
         add_subdirectory(${PROJECT_SOURCE_DIR}/packages/engine/platform ${PROJECT_BINARY_DIR}/packages/engine/platform)
     endif()
     if(NOT TARGET dwe::card_duel)
+        add_subdirectory(${PROJECT_SOURCE_DIR}/packages/engine/animation ${PROJECT_BINARY_DIR}/packages/engine/animation)
         add_subdirectory(${PROJECT_SOURCE_DIR}/packages/game/card_duel ${PROJECT_BINARY_DIR}/packages/game/card_duel)
     endif()
     target_link_libraries(dwe_dwx_tests PRIVATE dwe::platform dwe::card_duel)

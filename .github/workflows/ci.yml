@@ -1,4 +1,4 @@
-# Style, build and tests of dwx and formats, inside the pinned engine (README.md, "Build and test").
+# Style, build and tests of dwx, formats and polish, inside the pinned engine (README.md, "Build and test").
 name: ci
 
 on:
@@ -69,7 +69,7 @@ jobs:
           -DDWE_DWX_ONLY=ON -DDWE_UNITY=ON -DDWE_EXTRACTOR_TESTS=ON
 
       - name: Build
-        run: engine/packages/tooling/dev.sh build --filter dwx --filter formats
+        run: engine/packages/tooling/dev.sh build --filter dwx --filter formats --filter polish
 
       - name: Test
-        run: engine/packages/tooling/dev.sh test --filter dwx --filter formats --output-on-failure
+        run: engine/packages/tooling/dev.sh test --filter dwx --filter formats --filter polish --output-on-failure
