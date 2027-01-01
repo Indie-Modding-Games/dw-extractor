@@ -91,6 +91,53 @@ TEST_CASE("an attack starts and ends in the guard") {
   CHECK(gapOf(*figure, shapeOf(*figure, attack, attack.frames - 1), home) < 0.01);
 }
 
+TEST_CASE("every gesture of ours is another motion between two guards") {
+  constexpr std::array All{Gesture::Lunge, Gesture::Sweep, Gesture::Rear, Gesture::Spin,
+                           Gesture::Toss,  Gesture::Roar,  Gesture::Blow, Gesture::Throw,
+                           Gesture::Raise, Gesture::Hop,   Gesture::Push};
+  const auto model = dwe::polish::testing::puppet();
+  const auto figure = Figure::of(model);
+  const auto before = polishedClips(model, {});
+  const auto home = shapeOf(*figure, drawnMotion(model, before, 33), 0);
+  std::vector<Motion> seen{drawnMotion(model, before, 46)};
+  for (const Gesture gesture : All) {
+    CAPTURE(static_cast<int>(gesture));
+    const std::array<GestureChoice, 1> own{{{.clip = 46, .gesture = gesture, .strike = 10}}};
+    const Motion attack =
+        drawnMotion(model, polishedClips(model, {.keep = {}, .fine = {}, .gestures = own}), 46);
+    REQUIRE(attack.frames == seen.front().frames);
+    CHECK(gapOf(*figure, shapeOf(*figure, attack, 0), home) < 0.01);
+    CHECK(gapOf(*figure, shapeOf(*figure, attack, attack.frames - 1), home) < 0.01);
+    for (const Motion& other : seen) {
+      double most = 0.0;
+      for (std::size_t tick = 0; tick < attack.frames; ++tick) {
+        most = std::max(
+            most, gapOf(*figure, shapeOf(*figure, attack, tick), shapeOf(*figure, other, tick)));
+      }
+      CHECK(most > 0.06);
+    }
+    const Line low = bottomOf(*figure, worldOf(figure->rig, attack), figure->every);
+    CHECK(*std::ranges::min_element(low) > -0.05 * figure->height);
+    seen.push_back(attack);
+  }
+}
+
+TEST_CASE("the feet stand still under a gesture that does not leave the ground") {
+  constexpr std::array<GestureChoice, 1> Own{
+      {{.clip = 46, .gesture = Gesture::Push, .strike = 10}}};
+  const auto model = dwe::polish::testing::puppet();
+  const auto figure = Figure::of(model);
+  const Motion world = worldOf(
+      figure->rig,
+      drawnMotion(model, polishedClips(model, {.keep = {}, .fine = {}, .gestures = Own}), 46));
+  for (const Limb& limb : figure->limbs) {
+    for (std::size_t tick = 0; tick < world.frames; ++tick) {
+      CHECK(glm::length(world.places(limb.end)[tick] - world.places(limb.end)[0]) <
+            0.04 * figure->height);
+    }
+  }
+}
+
 TEST_CASE("a fall that ended standing ends on the ground, and getting up starts there") {
   const auto model = dwe::polish::testing::puppet();
   const auto clips = polishedClips(model, {});
@@ -144,4 +191,6 @@ TEST_CASE("the choices of a species are found by its number") {
   CHECK_FALSE(choicesFor(9).keep.empty());
   CHECK(choicesFor(9999).keep.empty());
   CHECK(choicesFor(9999).fine.empty());
+  CHECK(choicesFor(3).gestures.size() == 2);
+  CHECK(choicesFor(9999).gestures.empty());
 }

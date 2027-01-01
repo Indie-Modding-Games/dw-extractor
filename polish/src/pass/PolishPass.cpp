@@ -69,6 +69,9 @@ void evenTravel(const Figure& figure, Take& take) {
 // What the feet have to keep: the clip's own steps, or standing still in a crouch.
 Motion wantedFeet(ClipLibrary& library, const Take& take) {
   const Figure& figure = library.figure();
+  if (take.feet) {
+    return *take.feet;
+  }
   if (!take.crouches) {
     return worldOf(figure.rig, take.motion);
   }
@@ -144,7 +147,8 @@ std::vector<std::uint32_t> polishOrder(const Rig& rig) {
   return out;
 }
 
-std::optional<Take> polishClip(ClipLibrary& library, std::uint32_t id) {
+std::optional<Take> polishClip(ClipLibrary& library, std::uint32_t id,
+                               const GestureChoice* choice) {
   constexpr std::size_t FewestTicks = 3;
   const Figure& figure = library.figure();
   const SmoothClip& source = library.clip(id);
@@ -154,6 +158,9 @@ std::optional<Take> polishClip(ClipLibrary& library, std::uint32_t id) {
   Take take{id, source};
   if (clips::isHit(id)) {
     hit(library, take);
+  }
+  if (choice != nullptr) {
+    gesture(library, take, *choice);
   }
   joinHome(library, take);
   if (clips::lies(id) && library.has(clips::Idle)) {

@@ -19,10 +19,12 @@ std::vector<DrawnClip> polishedClips(const assets::ModelData& model, const ClipC
   }
   ClipLibrary library{*figure};
   for (const std::uint32_t id : polishOrder(figure->rig)) {
-    if (std::ranges::contains(choices.keep, id)) {
+    const auto own = std::ranges::find(choices.gestures, id, &GestureChoice::clip);
+    const GestureChoice* gesture = own == choices.gestures.end() ? nullptr : &*own;
+    if (gesture == nullptr && std::ranges::contains(choices.keep, id)) {
       continue;
     }
-    if (const auto take = polishClip(library, id)) {
+    if (const auto take = polishClip(library, id, gesture)) {
       const bool fine = std::ranges::contains(choices.fine, id);
       out.push_back({id, drawnKeys(*take, figure->height, fine)});
     }

@@ -120,7 +120,7 @@ void knockBack(ClipLibrary& library, Take& take) {
 }
 
 // How far the points move from how they start, without the travel of the body.
-double movementOf(const Figure& figure, const Motion& motion) {
+double swayOf(const Figure& figure, const Motion& motion) {
   const Motion world = worldOf(figure.rig, motion);
   const auto count = static_cast<double>(figure.points.size());
   std::vector<Vec3> middle(world.frames, Vec3{0.0});
@@ -217,7 +217,7 @@ void push(const Figure& figure, Take& take) {
 void hit(ClipLibrary& library, Take& take) {
   const Figure& figure = library.figure();
   const bool copy = isCopyOfFront(library, take);
-  const double movement = movementOf(figure, take.motion);
+  const double movement = swayOf(figure, take.motion);
   const bool canKnock = library.has(clips::Guard) || library.has(clips::Idle);
   if (movement < StillHit && canKnock) {
     knockBack(library, take);

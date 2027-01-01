@@ -18,10 +18,13 @@ makes it on the player's machine.
 graph LR
   Base[base pack] --> Pack[PolishPack]
   Pack --> Figure[pass/Figure: the parts of the body]
-  Figure --> Smooth[pass/SmoothClips] --> Steps[pass/*Step: hit, home, rest, idle, swing, feet, floor]
+  Figure --> Smooth[pass/SmoothClips] --> Steps[pass/*Step: gesture, hit, home, rest, idle, swing, feet, floor]
   Choices[PolishChoices] --> Steps
   Steps --> Keys[pass/DrawnKeys] --> Clips[DrawnClips] --> Archive[.pak]
 ```
+
+Attacks that were the same movement twice get one of their own: `GestureStep` draws it from the guard, and the tick of the
+blow stays where it was.
 
 ## The file of drawn clips
 

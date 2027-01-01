@@ -1,5 +1,7 @@
 #pragma once
 
+#include <PolishedClips.hpp>
+
 #include "pass/Take.hpp"
 
 // The steps of the pass, in the order PolishPass.cpp runs them. Angles are in degrees, times in
@@ -8,6 +10,9 @@ namespace dwe::polish {
 
 // Hits get weight and a push.
 void hit(ClipLibrary& library, Take& take);
+
+// A motion of our own over the guard, in place of the clip's.
+void gesture(ClipLibrary& library, Take& take, const GestureChoice& choice);
 
 // Brings one end of the clip to a pose: the difference fades with `share`, one number per frame,
 // and the motion keeps its timing.
