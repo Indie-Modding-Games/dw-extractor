@@ -11,12 +11,34 @@ namespace dwe::polish {
 
 // Raise it whenever the pass, its numbers or the format of its files change: what an earlier
 // version made is then made again.
-inline constexpr std::uint32_t PolishVersion = 1;
+inline constexpr std::uint32_t PolishVersion = 2;
+
+// Motions of our own for attacks that were another attack of the species again.
+enum class Gesture : std::uint8_t {
+  Lunge,
+  Sweep,
+  Rear,
+  Spin,
+  Toss,
+  Roar,
+  Blow,
+  Throw,
+  Raise,
+  Hop,
+  Push,
+};
+
+struct GestureChoice {
+  std::uint8_t clip = 0;
+  Gesture gesture = Gesture::Lunge;
+  std::uint8_t strike = 0; // the tick its effect starts at
+};
 
 // What somebody decided by looking, by animation id.
 struct ClipChoices {
   std::span<const std::uint8_t> keep; // stay as the model has them
   std::span<const std::uint8_t> fine; // need closer keys
+  std::span<const GestureChoice> gestures{};
 };
 
 // The choices for a species of the original, by its number there.

@@ -1,8 +1,10 @@
 #include <PolishedClips.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <initializer_list>
+#include <iterator>
 
 namespace dwe::polish {
 
@@ -60,12 +62,12 @@ constexpr Choice Choices[] = {
     {46, {2, 35}},
     {47, {9, 10, 13, 37, 43, 44, 50, 53}},
     {48, {43, 44}},
-    {49, {2, 4, 5, 9, 23, 35, 36, 37, 40, 41, 46, 52, 55}},
+    {49, {2, 4, 5, 23, 35, 36, 37, 40, 41, 46, 52, 55}},
     {50, {3, 4, 36, 47}},
     {51, {37, 42}},
     {52, {2, 4, 36, 37}},
     {53, {9, 37, 43, 44}},
-    {54, {4, 9, 12, 27, 36, 37, 49}},
+    {54, {4, 12, 27, 36, 37, 49}},
     {56, {4, 36, 37, 42}},
     {57, {8, 22, 27, 37}},
     {58, {2, 3, 4, 8, 35, 36, 43, 44, 52}},
@@ -73,7 +75,7 @@ constexpr Choice Choices[] = {
     {60, {37}},
     {61, {2, 4, 5, 12, 21, 27, 35, 36, 37, 40, 41, 42, 43, 44, 46, 47, 50, 51, 53, 55, 57}},
     {63, {43, 44}},
-    {64, {4, 9, 12, 27, 36, 37, 49}},
+    {64, {4, 12, 27, 36, 37, 49}},
     {66, {2, 35}},
     {67, {37, 43, 44, 47, 48, 49, 50}},
     {68, {37}},
@@ -145,15 +147,69 @@ constexpr Choice Choices[] = {
     {178, {19}},
 };
 
+struct OwnGestures {
+  std::uint16_t species = 0;
+  std::initializer_list<GestureChoice> gestures;
+};
+
+// The attacks that were another attack of the species at another pace, in order of species.
+constexpr OwnGestures Gestures[] = {
+    {3, {{46, Gesture::Toss, 11}, {50, Gesture::Blow, 22}}},
+    {4, {{47, Gesture::Rear, 10}}},
+    {5, {{49, Gesture::Toss, 10}, {51, Gesture::Blow, 22}, {52, Gesture::Hop, 17}}},
+    {6, {{52, Gesture::Push, 17}, {57, Gesture::Raise, 16}}},
+    {7, {{51, Gesture::Roar, 10}}},
+    {8, {{46, Gesture::Toss, 11}, {48, Gesture::Blow, 22}}},
+    {10, {{53, Gesture::Toss, 13}}},
+    {11, {{52, Gesture::Blow, 26}}},
+    {12, {{51, Gesture::Hop, 20}, {52, Gesture::Raise, 19}}},
+    {13, {{53, Gesture::Roar, 14}, {58, Gesture::Hop, 16}}},
+    {14, {{54, Gesture::Lunge, 11}, {56, Gesture::Raise, 10}}},
+    {23, {{55, Gesture::Raise, 10}}},
+    {24, {{51, Gesture::Toss, 20}}},
+    {25, {{49, Gesture::Sweep, 20}}},
+    {27, {{53, Gesture::Roar, 14}}},
+    {33, {{54, Gesture::Rear, 14}}},
+    {35, {{51, Gesture::Toss, 20}}},
+    {39, {{48, Gesture::Throw, 12}}},
+    {40, {{52, Gesture::Raise, 19}, {54, Gesture::Push, 20}}},
+    {42, {{54, Gesture::Push, 17}}},
+    {46, {{52, Gesture::Raise, 10}}},
+    {51, {{55, Gesture::Raise, 12}}},
+    {54, {{51, Gesture::Raise, 19}, {53, Gesture::Push, 20}}},
+    {56, {{52, Gesture::Spin, 14}, {54, Gesture::Rear, 17}}},
+    {58, {{55, Gesture::Spin, 12}}},
+    {60, {{59, Gesture::Raise, 12}}},
+    {64, {{51, Gesture::Raise, 19}, {53, Gesture::Push, 20}}},
+    {65, {{54, Gesture::Push, 17}}},
+    {80, {{51, Gesture::Push, 27}}},
+    {81, {{50, Gesture::Raise, 10}}},
+    {83, {{47, Gesture::Rear, 10}}},
+    {84, {{46, Gesture::Toss, 11}, {50, Gesture::Blow, 22}}},
+    {98, {{46, Gesture::Toss, 11}, {50, Gesture::Blow, 22}}},
+    {101, {{49, Gesture::Blow, 27}, {51, Gesture::Roar, 11}}},
+    {103, {{49, Gesture::Push, 27}}},
+    {104, {{51, Gesture::Push, 27}, {53, Gesture::Raise, 16}}},
+    {128, {{47, Gesture::Rear, 10}}},
+    {129, {{47, Gesture::Blow, 22}}},
+    {130, {{49, Gesture::Push, 17}, {52, Gesture::Raise, 16}}},
+};
+
+// The row of a species, or an empty one.
+template <typename Row, std::size_t Count>
+Row rowOf(const Row (&rows)[Count], std::uint32_t species) {
+  const auto* found = std::ranges::lower_bound(rows, species, {}, &Row::species);
+  return found == std::end(rows) || found->species != species ? Row{} : *found;
+}
+
 } // namespace
 
 ClipChoices choicesFor(std::uint32_t species) {
-  const auto found = std::ranges::lower_bound(Choices, species, {}, &Choice::species);
-  if (found == std::ranges::end(Choices) || found->species != species) {
-    return {};
-  }
-  return {.keep = {found->keep.begin(), found->keep.size()},
-          .fine = {found->fine.begin(), found->fine.size()}};
+  const auto choice = rowOf(Choices, species);
+  const auto own = rowOf(Gestures, species);
+  return {.keep = {choice.keep.begin(), choice.keep.size()},
+          .fine = {choice.fine.begin(), choice.fine.size()},
+          .gestures = {own.gestures.begin(), own.gestures.size()}};
 }
 
 } // namespace dwe::polish

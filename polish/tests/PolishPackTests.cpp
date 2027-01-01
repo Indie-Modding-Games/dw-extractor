@@ -4,6 +4,7 @@
 
 #include <doctest/doctest.h>
 
+#include <format>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -92,6 +93,25 @@ TEST_CASE("a base archive has the manifest of its folder") {
   const auto pack = PakFileSystem::open(archive);
   REQUIRE(pack.has_value());
   CHECK(polishManifest(**pack).value() == polishManifest(base, Root).value());
+}
+
+TEST_CASE("a pack of another version is made again over what a cut-off run left") {
+  const TempFolder folder;
+  MemoryFileSystem base;
+  addBase(base);
+  const auto archive = folder.path() / "polish.pak";
+  const std::string manifest = polishManifest(base, Root).value();
+  std::string older = manifest;
+  const std::string version = std::format("version: {}.", PolishVersion);
+  REQUIRE(older.contains(version));
+  older.replace(older.find(version), version.size(), "version: 0.");
+  REQUIRE(writePolishPack(base, Root, older, archive).has_value());
+  CHECK_FALSE(isPolishCurrent(archive, manifest));
+  const auto partial = folder.path() / "polish.pak.partial";
+  std::ofstream{partial, std::ios::binary} << readAll(archive).substr(0, 100);
+  REQUIRE(writePolishPack(base, Root, manifest, archive).has_value());
+  CHECK(isPolishCurrent(archive, manifest));
+  CHECK_FALSE(std::filesystem::exists(partial));
 }
 
 TEST_CASE("a damaged pack is not current or gives no clips") {

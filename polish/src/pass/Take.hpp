@@ -34,8 +34,9 @@ struct Take {
   std::optional<std::size_t> loopFrom;
   std::vector<bool> turned;
   std::vector<bool> moved;
-  bool lies = false;     // ends in our own rest on the ground
-  bool crouches = false; // a rest on its own feet
+  std::optional<Motion> feet; // where a gesture of ours wants them, in world space
+  bool lies = false;          // ends in our own rest on the ground
+  bool crouches = false;      // a rest on its own feet
 };
 
 } // namespace dwe::polish

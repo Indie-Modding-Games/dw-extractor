@@ -20,6 +20,8 @@ dwe_add_module(polish
         src/pass/Figure.cpp
         src/pass/FigureParts.cpp
         src/pass/FloorStep.cpp
+        src/pass/GestureMoves.cpp
+        src/pass/GestureStep.cpp
         src/pass/HitStep.cpp
         src/pass/HomeStep.cpp
         src/pass/IdleSteps.cpp
